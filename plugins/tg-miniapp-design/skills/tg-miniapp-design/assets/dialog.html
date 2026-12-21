@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Диалог с клиентом</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  .talk { max-width: 480px; height: 100dvh; margin: auto; display: flex; flex-direction: column; }
+  .head { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); background: var(--bar); }
+  .head #edit-open { background: none; border-color: transparent; }
+  .who { flex: 1; min-width: 0; }
+  .who h1 { font-size: 16px; line-height: 1.25; }
+  .who { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); }
+  .room { display: block; width: calc(100% - 2 * var(--s4)); height: 140px; margin: 0 var(--s4) var(--s2); object-fit: cover; border-radius: var(--r-ctl); }
+  .who p { display: flex; align-items: center; gap: 6px; font-size: var(--fs-note); color: var(--text-2); }
+  .who button { display: flex; align-items: center; gap: 7px; min-height: 28px; color: var(--text-3); }
+  .who button h1 { color: var(--text); }
+
+  .booking { background: var(--bar); border-bottom: 1px solid var(--line); }
+  .booking summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--s3); padding: 10px var(--s4); cursor: pointer; list-style: none; border-top: 1px solid var(--line); }
+  .booking summary::-webkit-details-marker { display: none; }
+  .booking summary:focus-visible { outline-offset: -3px; }
+  .booking summary > span { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-width: 0; }
+  .booking summary > span + span { flex-wrap: wrap; row-gap: 4px; }
+  .booking summary b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .booking summary small { font-size: var(--fs-note); color: var(--text-2); }
+  .booking summary .i-turn { grid-area: 1 / 2 / span 2; color: var(--text-3); }
+  .booking summary .sum { flex: none; }
+  .booking summary .status { padding: 0; background: none; }
+  .booking[open] summary .i-turn { rotate: 180deg; }
+  .facts { padding: var(--s1) var(--s4) var(--s3); max-height: 58dvh; overflow-y: auto; }
+  .room:not([hidden]) + .facts { max-height: calc(58dvh - 148px); }
+  .facts > div { display: flex; align-items: center; gap: var(--s3); min-height: 40px; border-top: 1px solid var(--line); font-size: var(--fs-ctl); }
+  .facts > div { cursor: pointer; }
+  .facts > div:hover .mini { color: var(--accent-ink); }
+  .facts dd .flag { display: inline-block; margin-right: 8px; }
+  .facts dt { width: 76px; flex: none; color: var(--text-3); }
+  .facts dd { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .facts .mini { margin-right: -11px; }
+
+  .thread { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s3) var(--s4) var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+  .thread::before { content: ""; margin-top: auto; }
+  .thread-top { display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-note); color: var(--text-3); }
+</style>
+</head>
+<body>
+<main class="talk">
+  <header class="head">
+    <a class="back" id="back-link" href="clicks.html"><svg class="i"><use href="#back"/></svg>Назад</a>
+    <div class="who">
+      <button id="copy-id" aria-label="Скопировать ID"><h1 id="cid"></h1><svg class="i"><use href="#copy"/></svg></button>
+      <p id="presence" role="status"></p>
+    </div>
+    <button class="icon-btn" id="edit-open" aria-label="Изменить бронь"><svg class="i"><use href="#edit"/></svg></button>
+  </header>
+  <details class="booking"><summary id="brief"></summary><img class="room" id="room" alt="Фото номера" hidden><dl class="facts" id="facts"></dl></details>
+
+  <section class="thread" id="thread" aria-label="Сообщения" tabindex="0">
+    <div class="thread-top"><span id="count"></span><button class="chip chip-sm" id="tr" aria-pressed="true"><svg class="i"><use href="#lang"/></svg>Перевод RU</button></div>
+    <div class="msgs" id="msgs" role="log"></div>
+  </section>
+
+  <div class="composer">
+    <div class="quoting" id="quoting" hidden></div>
+    <div class="attached" id="attached" hidden></div>
+    <form id="form">
+      <button type="button" class="icon-btn" id="tpl-open" aria-label="Шаблоны" aria-haspopup="dialog"><svg class="i"><use href="#lines"/></svg></button>
+      <label class="icon-btn"><svg class="i"><use href="#clip"/></svg><input class="sr" type="file" id="file" accept="image/*,video/*" aria-label="Прикрепить фото или видео"></label>
+      <label class="field"><span class="sr">Ответ клиенту</span><textarea id="text" rows="1" placeholder="Ответ клиенту"></textarea></label>
+      <button class="icon-btn send" id="send-btn" aria-label="Отправить" disabled><svg class="i"><use href="#send"/></svg></button>
+    </form>
+  </div>
+</main>
+
+<dialog class="sheet" id="edit-sheet" aria-labelledby="edit-title">
+  <header class="sheet-head"><h2 id="edit-title">Изменить бронь</h2><button class="icon-btn" data-close aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
+  <form class="sheet-body form" id="edit-form" novalidate>
+    <div class="slot-box"><label class="slot"><svg class="i"><use href="#photo"/></svg><span id="slot-text">Загрузить фото номера</span><img id="shot" alt="Фото номера" hidden><input class="sr" type="file" id="shot-file" accept="image/*" aria-label="Загрузить фото номера"></label><button type="button" class="icon-btn" id="shot-off" aria-label="Убрать фото" hidden><svg class="i"><use href="#x"/></svg></button></div>
+    <label>Или ссылка на фото<span class="field"><svg class="i"><use href="#link"/></svg><input name="photo" type="url" inputmode="url" autocomplete="off" placeholder="https://"></span><em hidden></em></label>
+    <label>Имя и фамилия<span class="field"><input name="name" autocomplete="off" required></span><em hidden></em></label>
+    <label>Телефон<span class="field"><span id="phone-flag"></span><input name="phone" type="tel" autocomplete="off" required></span><em hidden></em></label>
+    <label>Отель<span class="field"><input name="hotel" autocomplete="off" required></span><em hidden></em></label>
+    <label>Адрес<span class="field"><input name="address" autocomplete="off" required></span><em hidden></em></label>
+    <div class="pair">
+      <label>Заезд<span class="field"><input name="from" type="date" required></span></label>
+      <label>Выезд<span class="field"><input name="to" type="date" required></span></label>
+    </div>
+    <p class="nights" id="nights" role="status"></p>
+    <label>Цена<span class="field"><input name="price" inputmode="decimal" autocomplete="off" required>EUR</span><em hidden></em></label>
+  </form>
+  <footer class="sheet-foot">
+    <p class="hint" id="leave" role="alert" hidden><span>Изменения не сохранены</span><button class="link" data-discard>Закрыть без них</button></p>
+    <div><button class="btn btn-main" form="edit-form" id="save-btn" disabled>Сохранить изменения</button></div>
+  </footer>
+</dialog>
+<div class="menu" id="menu" role="menu" hidden></div>
+
+<dialog class="sheet sheet-auto" id="tpl-sheet" aria-labelledby="tpl-title">
+  <header class="sheet-head"><h2 id="tpl-title">Шаблоны</h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="sheet-body"><div class="tpls" id="tpls"></div></div>
+  <footer class="sheet-foot"><div><button class="btn btn-main" id="tpl-new">Новый шаблон</button></div></footer>
+</dialog>
+
+<dialog class="sheet sheet-auto" id="tpl-edit" aria-labelledby="tpl-edit-title">
+  <header class="sheet-head"><h2 id="tpl-edit-title">Новый шаблон</h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
+  <form class="sheet-body form" id="tpl-form">
+    <label>Название<span class="field"><input name="title" maxlength="40" autocomplete="off" required></span></label>
+    <label>Текст сообщения<span class="field"><textarea name="body" rows="4" required></textarea></span></label>
+  </form>
+  <footer class="sheet-foot"><div><button class="btn btn-main" form="tpl-form">Сохранить шаблон</button></div></footer>
+</dialog>
+
+<script src="ui.js"></script>
+<script src="dialog.js"></script>
+</body>
+</html>

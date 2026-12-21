@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Библиотека компонентов</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  .lib { gap: var(--s4); }
+  .demo { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+  .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+  .sw { display: grid; gap: 4px; font-size: var(--fs-note); color: var(--text-2); }
+  .sw i { height: 44px; border-radius: var(--r-ctl); border: 1px solid var(--line); }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--s2); }
+  .ic { display: grid; justify-items: center; gap: 6px; padding: var(--s2) 4px; border: 1px solid var(--line); border-radius: var(--r-ctl); font-size: 11px; color: var(--text-3); }
+  .ic .i { color: var(--text-2); }
+</style>
+</head>
+<body>
+<main class="page lib">
+  <header class="top"><a class="back" href="index.html"><svg class="i"><use href="#back"/></svg>Назад</a><h1>Библиотека</h1><button class="icon-btn" id="theme" aria-label="Включить светлую тему"><svg class="i"><use/></svg></button></header>
+
+  <h2 class="sub">Цвета</h2>
+  <div class="swatches" id="swatches"></div>
+
+  <h2 class="sub">Кнопки</h2>
+  <div class="demo">
+    <button class="btn btn-main">Основная</button>
+    <button class="btn">Обычная</button>
+    <button class="btn btn-bad">Опасная</button>
+  </div>
+  <div class="demo">
+    <button class="icon-btn" aria-label="Фильтры"><svg class="i"><use href="#tune"/></svg></button>
+    <button class="icon-btn" data-on aria-label="Фильтры включены"><svg class="i"><use href="#tune"/></svg></button>
+    <a class="back" href="#lib"><svg class="i"><use href="#back"/></svg>Назад</a>
+    <button class="link">Текстовая кнопка</button>
+  </div>
+
+  <h2 class="sub">Сегменты и переключатели</h2>
+  <div class="seg seg-pill" id="seg1"><button aria-pressed="true">Сегодня</button><button>Неделя</button><button>Всё</button></div>
+  <div class="demo">
+    <button class="toggle" aria-pressed="true"><i><svg class="i i-s"><use href="#check"/></svg></i>Уникальных</button>
+  </div>
+
+  <h2 class="sub">Статусы и шлюзы</h2>
+  <div class="demo" id="pills"></div>
+
+  <h2 class="sub">Пометки и чипы</h2>
+  <div class="demo">
+    <span class="tag">#покупка_тур</span>
+    <span class="chip" aria-pressed="false">Фильтр<span class="n">12</span></span>
+    <span class="chip chip-on chip-x"><button>Выбрано</button><button class="x" aria-label="Убрать"><svg class="i i-s"><use href="#x"/></svg></button></span>
+  </div>
+
+  <h2 class="sub">Поле поиска</h2>
+  <label class="field"><svg class="i"><use href="#search"/></svg><span class="sr">Поиск</span><input type="search" placeholder="ID, почта, телефон, отель…"></label>
+
+  <h2 class="sub">Флаги</h2>
+  <div class="demo" id="flags"></div>
+
+  <h2 class="sub">Карточка клика</h2>
+  <div class="list" id="card-click"></div>
+
+  <h2 class="sub">Карточка ордера</h2>
+  <div class="list" id="card-order"></div>
+
+  <h2 class="sub">Список строк</h2>
+  <div class="rows" id="rows"></div>
+
+  <h2 class="sub">Нижняя шторка</h2>
+  <div class="demo"><button class="btn btn-main" id="open-sheet">Открыть шторку</button></div>
+
+  <h2 class="sub">Иконки</h2>
+  <div class="icons" id="icons"></div>
+</main>
+
+<dialog class="sheet sheet-auto" id="demo-sheet" aria-labelledby="demo-title">
+  <header class="sheet-head"><h2 id="demo-title">Пример шторки</h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="sheet-body"><section class="group"><h3>Раздел</h3><p class="note">Содержимое шторки: поля, чипы, строки.</p></section></div>
+  <footer class="sheet-foot"><div><button class="btn" data-shut>Отмена</button><button class="btn btn-main" data-shut>Готово</button></div></footer>
+</dialog>
+<script src="ui.js"></script>
+<script src="components.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Дашборд</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  .cells { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+  .cell { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px var(--s2); padding: 11px 14px; background: var(--surface); font-size: var(--fs-ctl); color: var(--text-2); }
+  button.cell { text-align: left; }
+  :is(a, button).cell:hover { background: var(--surface-2); } :is(a, button).cell:focus-visible { outline-offset: -3px; }
+  .cell .i { color: var(--text-3); }
+  .cell b { grid-column: 1 / 3; justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 18px; line-height: 24px; color: var(--text); }
+  .cell > span { grid-column: 2 / 4; }
+  .cell .go { grid-area: 2 / 3; }
+  .flow #view { grid-column: 1 / 3; justify-self: end; margin-block: -4px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top"><a class="back" href="index.html"><svg class="i"><use href="#back"/></svg>Назад</a><h1>Дашборд</h1><button class="icon-btn" id="theme" aria-label="Включить светлую тему"><svg class="i"><use/></svg></button></header>
+  <div class="scope"><div class="seg seg-pill" id="period" role="group" aria-label="Период"></div><button class="toggle" id="mode"><i><svg class="i i-s"><use href="#check"/></svg></i>Уникальных</button></div>
+  <h2 class="sub">Всего в системе</h2>
+  <div class="cells">
+    <div class="cell"><svg class="i"><use href="#cloud"/></svg><span>Cloudflare</span><b>19</b></div>
+    <div class="cell"><svg class="i"><use href="#globe"/></svg><span>Домены</span><b>382</b></div>
+    <a class="cell" href="tags.html"><svg class="i"><use href="#tag"/></svg><span>Пометки</span><b>20</b><svg class="i i-s go"><use href="#next"/></svg></a>
+    <div class="cell"><svg class="i"><use href="#link"/></svg><span>Ссылки</span><b id="links">24 310</b></div>
+    <a class="cell" href="clicks.html?scope=all"><svg class="i"><use href="#bolt"/></svg><span>Клики</span><b>35 874</b><svg class="i i-s go"><use href="#next"/></svg></a>
+    <a class="cell" id="taps-link" href="taps.html"><svg class="i"><use href="#tap"/></svg><span>Нажатия</span><b id="taps"></b><svg class="i i-s go"><use href="#next"/></svg></a>
+    <button class="cell" id="support" aria-haspopup="dialog"><svg class="i"><use href="#headset"/></svg><span>Поддержка</span><b id="staff"></b><svg class="i i-s go"><use href="#next"/></svg></button>
+    <a class="cell" href="clicks.html?scope=unread"><svg class="i"><use href="#chat"/></svg><span>Непрочитанные</span><b id="unread">917</b><svg class="i i-s go"><use href="#next"/></svg></a>
+  </div>
+
+  <h2 class="sub">Переходы и нажатия</h2>
+
+  <section class="flow" aria-label="Переходы и нажатия">
+    <div class="kpis" id="kpis" aria-live="polite"></div>
+    <div class="plot" id="plot" tabindex="0" role="group" aria-label="График. Стрелки влево и вправо выбирают столбец"></div>
+    <div class="ring" id="ring"></div>
+    <button class="link" id="view"></button>
+  </section>
+</main>
+
+<dialog class="sheet sheet-full" id="agents-sheet" aria-labelledby="agents-title">
+  <header class="sheet-head"><h2 id="agents-title"><svg class="i"><use href="#headset"/></svg>Поддержка</h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="sheet-body">
+    <section class="group"><h3 id="care-title"></h3><div class="rows" id="care"></div></section>
+    <section class="group"><h3>В сети</h3><div class="agents" id="agents-on"></div></section>
+    <section class="group"><h3>Не в сети</h3><div class="agents" id="agents-off"></div></section>
+  </div>
+</dialog>
+<dialog class="sheet sheet-auto" id="agent-sheet" aria-labelledby="agent-name">
+  <header class="sheet-head"><h2 id="agent-name"></h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="sheet-body">
+    <section class="group"><div class="rows" id="agent-now"></div></section>
+    <section class="group"><h3 id="agent-title"></h3><div class="rows" id="agent-care"></div></section>
+  </div>
+  <footer class="sheet-foot"><div><button class="btn btn-main" id="agent-pick"></button></div></footer>
+</dialog>
+<script src="ui.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

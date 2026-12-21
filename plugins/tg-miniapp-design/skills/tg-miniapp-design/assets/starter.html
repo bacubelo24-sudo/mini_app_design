@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новый экран</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<main class="page">
+  <header class="top"><a class="back" href="dashboard.html"><svg class="i"><use href="#back"/></svg>Назад</a><h1>Новый экран</h1></header>
+  <div class="find">
+    <label class="field"><svg class="i"><use href="#search"/></svg><span class="sr">Поиск</span><input type="search" placeholder="Введите название"></label>
+    <button class="icon-btn" id="filter-open" aria-label="Фильтры"><svg class="i"><use href="#tune"/></svg></button>
+  </div>
+  <div class="rows">
+    <a class="row" href="tags.html"><svg class="i"><use href="#tag"/></svg><span>Пометки</span><b>20</b><svg class="i i-s"><use href="#next"/></svg></a>
+    <div class="row"><svg class="i"><use href="#globe"/></svg><span>Домены</span><b>382</b></div>
+  </div>
+</main>
+
+<dialog class="sheet sheet-auto" id="sheet" aria-labelledby="sheet-title">
+  <header class="sheet-head"><h2 id="sheet-title">Фильтры</h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="sheet-body"><section class="group"><h3>Порядок</h3><div class="chips"><button class="chip" aria-pressed="true">Сначала новые</button><button class="chip" aria-pressed="false">Сначала старые</button></div></section></div>
+  <footer class="sheet-foot"><div><button class="btn">Сбросить</button><button class="btn btn-main" data-shut>Показать 20</button></div></footer>
+</dialog>
+<script src="ui.js"></script>
+<script>
+  $('#filter-open').onclick = () => $('#sheet').showModal();
+  $('#sheet').onclick = e => { if (e.target === e.currentTarget || e.target.closest('[data-shut]')) e.currentTarget.close(); };
+</script>
+</body>
+</html>

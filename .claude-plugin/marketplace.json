@@ -1,0 +1,17 @@
+{
+  "name": "mini-app-design",
+  "owner": {
+    "name": "bacubelo24"
+  },
+  "metadata": {
+    "description": "Дизайн-система Telegram Mini App: токены, тёмная и светлая темы, готовые компоненты, единый набор иконок, библиотека компонентов и эталонные страницы.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "tg-miniapp-design",
+      "source": "./plugins/tg-miniapp-design",
+      "description": "Дизайн-система Telegram Mini App поддержки: пастельная палитра, две темы, компоненты, иконки, библиотека компонентов и эталонные экраны."
+    }
+  ]
+}
