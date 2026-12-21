@@ -33,7 +33,7 @@
     <div class="cell"><svg class="i"><use href="#link"/></svg><span>Ссылки</span><b id="links">24 310</b></div>
     <a class="cell" href="clicks.html?scope=all"><svg class="i"><use href="#bolt"/></svg><span>Клики</span><b>35 874</b><svg class="i i-s go"><use href="#next"/></svg></a>
     <a class="cell" id="taps-link" href="taps.html"><svg class="i"><use href="#tap"/></svg><span>Нажатия</span><b id="taps"></b><svg class="i i-s go"><use href="#next"/></svg></a>
-    <button class="cell" id="support" aria-haspopup="dialog"><svg class="i"><use href="#headset"/></svg><span>Поддержка</span><b id="staff"></b><svg class="i i-s go"><use href="#next"/></svg></button>
+    <a class="cell" id="support" href="support.html"><svg class="i"><use href="#headset"/></svg><span>Поддержка</span><b id="staff"></b><svg class="i i-s go"><use href="#next"/></svg></a>
     <a class="cell" href="clicks.html?scope=unread"><svg class="i"><use href="#chat"/></svg><span>Непрочитанные</span><b id="unread">917</b><svg class="i i-s go"><use href="#next"/></svg></a>
   </div>
 
@@ -47,22 +47,6 @@
   </section>
 </main>
 
-<dialog class="sheet sheet-full" id="agents-sheet" aria-labelledby="agents-title">
-  <header class="sheet-head"><h2 id="agents-title"><svg class="i"><use href="#headset"/></svg>Поддержка</h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
-  <div class="sheet-body">
-    <section class="group"><h3 id="care-title"></h3><div class="rows" id="care"></div></section>
-    <section class="group"><h3>В сети</h3><div class="agents" id="agents-on"></div></section>
-    <section class="group"><h3>Не в сети</h3><div class="agents" id="agents-off"></div></section>
-  </div>
-</dialog>
-<dialog class="sheet sheet-auto" id="agent-sheet" aria-labelledby="agent-name">
-  <header class="sheet-head"><h2 id="agent-name"></h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
-  <div class="sheet-body">
-    <section class="group"><div class="rows" id="agent-now"></div></section>
-    <section class="group"><h3 id="agent-title"></h3><div class="rows" id="agent-care"></div></section>
-  </div>
-  <footer class="sheet-foot"><div><button class="btn btn-main" id="agent-pick"></button></div></footer>
-</dialog>
 <script src="ui.js"></script>
 <script src="dashboard.js"></script>
 </body>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Поддержка</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top"><a class="back" href="index.html" aria-label="Назад"><svg class="i"><use href="#back"/></svg></a><h1>Поддержка <small id="staff" role="status"></small></h1><button class="icon-btn" id="theme" aria-label="Включить светлую тему"><svg class="i"><use/></svg></button></header>
+  <div class="stack">
+    <section class="group"><h3 id="care-title"></h3><div class="rows" id="care"></div></section>
+    <section class="group"><h3>В сети</h3><div class="agents" id="agents-on"></div></section>
+    <section class="group"><h3>Не в сети</h3><div class="agents" id="agents-off"></div></section>
+  </div>
+</main>
+
+<dialog class="sheet sheet-auto" id="agent-sheet" aria-labelledby="agent-name">
+  <header class="sheet-head"><h2 id="agent-name"></h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="sheet-body">
+    <section class="group"><div class="rows" id="agent-now"></div></section>
+    <section class="group"><h3 id="agent-title"></h3><div class="rows" id="agent-care"></div></section>
+  </div>
+  <footer class="sheet-foot"><div><button class="btn btn-main" id="agent-pick"></button></div></footer>
+</dialog>
+
+<script src="ui.js"></script>
+<script src="support.js"></script>
+</body>
+</html>
