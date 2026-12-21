@@ -18,6 +18,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 /* Кнопка-иконка */
 .icon-btn { position: relative; width: var(--tap); height: var(--tap); display: grid; place-items: center; border-radius: var(--r-ctl); background: var(--surface); border: 1px solid var(--line); color: var(--text-3); flex: none; }
 .icon-btn:hover { color: var(--text); }
+#open, #tpl-open { border-radius: var(--r-sq); }
 .icon-btn[data-on] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
 .icon-btn .badge { position: absolute; top: -6px; right: -6px; }
 .badge { min-width: 22px; height: 22px; padding: 0 7px; border-radius: var(--r-pill); display: inline-block; text-align: center; line-height: 22px; font-size: 12px; font-weight: 700; background: var(--accent); color: var(--on-accent); }

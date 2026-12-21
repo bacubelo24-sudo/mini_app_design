@@ -54,7 +54,7 @@ function setOnline(v) { online = v; $('#presence').innerHTML = `<span class="dot
 
 /* ---------- Переписка ---------- */
 const agent = by => by === 'team' ? 'Поддержка' : nick(by); /* team — отвечающий не назначен */
-const author = m => m.by === 'client' ? 'Клиент' : m.by === 'auto' ? 'Автосообщение' : agent(m.by);
+const author = m => m.by === 'client' ? booking.name : m.by === 'auto' ? 'Автосообщение' : agent(m.by);
 const brief = m => m.deleted ? 'Сообщение удалено' : m.text || (m.video || m.kind === 'video' ? 'Видео' : 'Фото');
 let translate = true;
 function renderMsgs() {
@@ -65,7 +65,7 @@ function renderMsgs() {
     const quote = m.re == null ? '' : `<button class="quote" data-go="${m.re}"><b>${esc(author(msgs[m.re]))}</b><span>${esc(brief(msgs[m.re]))}</span></button>`;
     const media = m.video ? `<div class="media">${ico('play')}<span>Видео-ответ</span></div>` : m.url ? (m.kind === 'video' ? `<video class="media" src="${m.url}" controls></video>` : `<img class="media" src="${m.url}" alt="${esc(m.name)}">`) : '';
     const text = m.text ? `<div class="bubble">${quote}${esc(m.text)}${translate && m.ru ? `<p lang="ru">${esc(m.ru)}</p>` : ''}</div>` : '';
-    const who = m.by === 'client' ? 'Клиент' : m.by === 'auto' ? `<span class="auto">${ico('bot', 'i-s')}Автосообщение</span>` : esc(agent(m.by));
+    const who = m.by === 'client' ? esc(booking.name) : m.by === 'auto' ? `<span class="auto">${ico('bot', 'i-s')}Автосообщение</span>` : esc(agent(m.by));
     return `<article class="msg ${mine ? 'mine' : ''} ${m.by === 'auto' ? 'is-auto' : ''}" data-i="${i}" tabindex="0" aria-haspopup="menu">${m.text ? '' : quote}${media}${text}<footer>${mine && m.text ? `<button class="add" data-add aria-label="Сохранить как шаблон" title="Сохранить как шаблон">${ico('plus')}</button>` : ''}${mine ? `<button class="add del" data-rm aria-label="Удалить сообщение" title="Удалить сообщение">${ico('trash')}</button>` : ''}${last || m.by === 'auto' ? who : ''}<time>${m.at}</time>${mine ? `${tick(m.state)}` : ''}</footer></article>`;
   }).join('');
 }

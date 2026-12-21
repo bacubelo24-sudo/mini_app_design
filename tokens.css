@@ -28,7 +28,7 @@
   /* отступы: шаг 4 */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 28px;
   /* скругления */
-  --r-tag: 99px; --r-ctl: 22px; --r-card: 22px; --r-sheet: 28px; --r-pill: 99px;  /* кнопки и поля круглые, карточки и блоки 22 */
+  --r-tag: 99px; --r-ctl: 22px; --r-card: 22px; --r-sheet: 28px; --r-pill: 99px; --r-sq: 14px;  /* кнопки и поля круглые, карточки и блоки 22, квадратные иконки-кнопки 14 */
   /* типографика */
   --font: Inter, "Segoe UI", system-ui, sans-serif;
   --fs-num: 28px; --fs-title: 20px; --fs-head: 18px; --fs-id: 16px; --fs-body: 15px; --fs-ctl: 14px; --fs-note: 13px;
