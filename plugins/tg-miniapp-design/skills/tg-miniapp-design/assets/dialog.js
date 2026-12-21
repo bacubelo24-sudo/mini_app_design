@@ -1,7 +1,5 @@
 /* Демо: переписка и бронь одни и те же для любого ID */
 const CID = /^\d{6,12}$/.test(new URLSearchParams(location.search).get('id')) ? new URLSearchParams(location.search).get('id') : '6706762812';
-/* Назад — туда, откуда открыли */
-if (new URLSearchParams(location.search).get('from') === 'taps') $('#back-link').href = 'taps.html';
 let booking = { name: 'Jennifer Miller', phone: '+61 412 345 113', hotel: 'Fraser Suites Sydney', address: '488 Kent St, Sydney NSW', from: '2027-02-18', to: '2027-02-22', price: '821.95', photo: '' };
 const extra = { status: 'awaiting', tag: 'fraser_syd', domain: 'fraser-syd.example.com' };
 const msgs = [

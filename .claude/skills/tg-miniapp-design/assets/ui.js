@@ -157,3 +157,17 @@ function ask(title, body, fn, yes) {
   d.showModal();
 }
 const copyText = (text, done) => Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => toast(done), () => toast('Не удалось скопировать'));
+
+/* Навигация. «Назад» показываем, только если на экран пришли с другой страницы приложения:
+   открыли раздел напрямую (вшит в контекст) — кнопки нет. Хаб (data-exit) — выход из мини-аппа. */
+(function () {
+  const back = document.querySelector('.top > .back, .head > .back');
+  if (!back) return;
+  if (back.dataset.exit != null) {
+    back.onclick = e => { e.preventDefault(); const tg = window.Telegram?.WebApp; if (tg?.initData) tg.close(); else history.back(); };
+    return;
+  }
+  let ref = null; try { ref = document.referrer ? new URL(document.referrer) : null; } catch {}
+  if (ref && ref.origin === location.origin && ref.pathname !== location.pathname) back.onclick = e => { e.preventDefault(); history.back(); };
+  else back.hidden = true;
+})();

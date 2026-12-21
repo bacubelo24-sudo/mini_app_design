@@ -51,8 +51,6 @@ function about(a) {
 /* Карточка сотрудника на странице открывает окно; крестик и фон закрывают его */
 $('.stack').onclick = e => { const b = e.target.closest('[data-id]'); if (b) about(agentBy(b.dataset.id)); };
 $('#agent-sheet').onclick = e => { if (e.target === e.currentTarget || e.target.closest('[data-shut]')) e.currentTarget.close(); };
-/* Назад — туда, откуда открыли: с дашборда на дашборд, иначе на хаб */
-if (new URLSearchParams(location.search).get('from') === 'dash') $('#back-link').href = 'dashboard.html';
 $('#theme').onclick = () => setTheme(currentTheme() === 'light' ? 'dark' : 'light');
 applyTheme();
 renderCare();
