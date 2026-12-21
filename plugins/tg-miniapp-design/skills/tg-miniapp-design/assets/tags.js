@@ -18,10 +18,11 @@ const blank = () => ({ sort: 'new', theme: [], note: '' });
 let state = { ...blank(), ...store.get('tags-v3') }, draft = blank();
 $('#q').value = state.q || '';
 delete state.q;
-const num = (icon, name, v, cls = '') => `<div><dt>${ico(icon)}${name}</dt><dd class="${cls}">${fmt(v)}</dd></div>`;
+const num = (icon, name, v, cls = '') => `<span>${ico(icon, 'i-s' + (cls ? ' ' + cls : ''))}${name}<b>${fmt(v)}</b></span>`;
 const card = r => `<a class="tag-card" href="clicks.html?tag=${encodeURIComponent(r.name)}">
-  <div class="tag-head">${ico('tag')}<h2>${r.name}</h2><span class="theme">${themeDot(r.theme)}${THEMES[r.theme][0]}</span>${ico('next', 'i-s go')}</div>
-  <dl class="nums">${num('globe', 'Домены', r.domains)}${num('link', 'Ссылки', r.links)}${num('eye', 'Переходы', r.visits)}${num('tap', 'Нажатия', r.clicks)}${num('okc', 'Успешных', r.ok, 'g')}${num('noc', 'Отклонённых', r.no, 'b')}</dl>${state.note && r.note ? `<p class="said">Комментарий: ${esc(r.note)}</p>` : ''}</a>`;
+  <div class="tag-head">${ico('tag', 'tag-ico')}<h2 class="id">${r.name}</h2></div>
+  <span class="theme-pill">${themeDot(r.theme)}${THEMES[r.theme][0]}</span>
+  <div class="metrics">${num('globe', 'Домены', r.domains)}${num('link', 'Ссылки', r.links)}${num('eye', 'Переходы', r.visits)}${num('tap', 'Нажатия', r.clicks)}${num('okc', 'Успешных', r.ok, 'ok')}${num('noc', 'Отклонённых', r.no, 'bad')}</div>${state.note && r.note ? `<p class="said">Комментарий: ${esc(r.note)}</p>` : ''}</a>`;
 
 const select = s => {
   const q = $('#q').value.trim().toLowerCase().replace('#', '');

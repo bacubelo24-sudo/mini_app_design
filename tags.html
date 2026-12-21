@@ -11,25 +11,19 @@
 <link rel="stylesheet" href="components.css">
 <style>
   .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .tag-card { display: block; padding: 14px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); }
+  .tag-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px var(--s3); padding: 14px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); }
   .tag-card:hover { background: var(--surface-2); }
-  .tag-head { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s3); }
-  .tag-head h2 { flex: 1; min-width: 0; font-size: var(--fs-id); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tag-head > .i { color: var(--text-3); }
-  .theme { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); font-size: var(--fs-note); font-weight: 600; color: var(--text-2); flex: none; }
-  .nums { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--s3) var(--s2); }
-  .nums dt { display: flex; align-items: center; gap: 6px; font-size: var(--fs-note); color: var(--text-2); }
-  .nums dt .i { color: var(--text-3); }
-  @media (max-width: 400px) { .nums dt { font-size: 12px; gap: 5px; } }
-  /* На телефоне тема встаёт под название, чтобы оно не обрезалось */
-  @media (max-width: 440px) {
-    .tag-head { display: grid; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px var(--s3); }
-    .tag-head .theme { grid-area: 2 / 2; padding: 0; border: 0; background: none; }
-    .tag-head > .go { grid-area: 1 / 3 / 3; }
-  }
-  .nums dd { font-size: var(--fs-id); font-weight: 700; }
-  .g { color: var(--ok); } .b { color: var(--bad); }
-  .said { margin-top: var(--s3); padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--fs-note); color: var(--text-2); overflow-wrap: anywhere; }
+  .tag-head { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+  .tag-head .tag-ico { color: var(--text-3); flex: none; }
+  .tag-head .id { font-size: var(--fs-id); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .theme-pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); font-size: var(--fs-note); font-weight: 600; color: var(--text-2); flex: none; }
+  .metrics { grid-column: 1 / 3; display: flex; flex-wrap: wrap; gap: 8px var(--s4); color: var(--text-2); font-size: var(--fs-note); }
+  .metrics span { display: inline-flex; align-items: center; gap: 6px; }
+  .metrics .i { color: var(--text-3); }
+  .metrics .i.ok { color: var(--ok); } .metrics .i.bad { color: var(--bad); }
+  .metrics b { color: var(--text); font-weight: 600; }
+  @media (max-width: 400px) { .metrics { font-size: 12px; gap: 7px var(--s3); } }
+  .said { grid-column: 1 / 3; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--fs-note); color: var(--text-2); overflow-wrap: anywhere; }
   .empty { padding: 40px 16px; text-align: center; color: var(--text-2); display: grid; gap: var(--s3); justify-items: center; }
 </style>
 </head>
