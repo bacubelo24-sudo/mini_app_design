@@ -113,7 +113,7 @@ function card(r) {
   return `<article class="card">
   <div><span class="flag ${r.country}" role="img" aria-label="${COUNTRY[r.country]}"></span><a class="id" href="dialog.html?id=${r.id}">${r.id}</a><a class="ext" href="${EXT(r.id)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть ${r.id} на внешнем сайте">${ico('out')}</a>${r.online ? '<span class="dot ok" role="img" aria-label="онлайн"></span>' : ''}</div><div>${ico(r.device)}${age(r.age)} назад</div>
   <div><span class="tag">#${r.tag}</span></div><div class="sum">${money(r.sum)}</div>
-  <div class="foot"><span>${statusPill(r.status)}${gateTag(r.gate)}</span><span class="msg${r.fresh ? ' fresh' : ''}">${ico('chat')}${r.fresh ? `${r.fresh > 1 ? 'Новые сообщения' : 'Новое сообщение'}<b>${r.fresh}</b>` : `Сообщений: ${r.msgs}`}</span></div>${hit ? `<p>${hit[0]}: ${hit[1]}</p>` : ''}</article>`;
+  <div class="foot"><span>${statusPill(r.status)}${gateTag(r.gate)}</span><span class="msg${r.fresh ? ' fresh' : ''}">${ico('chat')}${r.fresh ? `Сообщений<b>${r.fresh}</b>` : `Сообщений: ${r.msgs}`}</span></div>${hit ? `<p>${hit[0]}: ${hit[1]}</p>` : ''}</article>`;
 }
 const day = d => new Date(d + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
 const list = (a, m) => a.length > 2 ? `${m(a[0])} и ещё ${a.length - 1}` : a.map(m).join(', ');
@@ -181,9 +181,20 @@ $('.bars').innerHTML = '<i></i>'.repeat(STEPS.length - 1);
 for (const g of $$('[data-f] .group-head')) g.insertAdjacentHTML('beforeend', '<button class="link" data-clear>Очистить</button>');
 
 const PRE = [{ name: 'Ждут за сутки', f: { status: ['awaiting'], period: '24h' } }, { name: 'Крупные за сутки', f: { period: '24h', min: 1000 } }, { name: 'Без мусора', f: { not: ['отмена', 'возврат', 'дубликат'] } }];
-let mine = [];
+let mine = [], off = [];
 try { mine = JSON.parse(localStorage.getItem('clicks-presets')) || []; } catch {}
-const keep = () => { try { localStorage.setItem('clicks-presets', JSON.stringify(mine)); } catch {} };
+try { off = JSON.parse(localStorage.getItem('clicks-presets-off')) || []; } catch {}
+const keep = () => { try { localStorage.setItem('clicks-presets', JSON.stringify(mine)); localStorage.setItem('clicks-presets-off', JSON.stringify(off)); } catch {} };
+/* Видимые наборы: встроенные (кроме удалённых) и свои */
+const presetList = () => [...PRE.filter(p => !off.includes(p.name)).map(p => ({ p, builtin: true })), ...mine.map((p, mi) => ({ p, builtin: false, mi }))];
+/* Удаление по удержанию или правой кнопке: встроенный прячем, свой убираем совсем */
+function delPreset(i) {
+  const e = presetList()[i]; if (!e) return;
+  ask('Удалить набор?', `«${e.p.name}» уберётся из «Моих наборов».`, () => {
+    if (e.builtin) off.push(e.p.name); else mine.splice(e.mi, 1);
+    keep(); sync(); toast('Набор удалён');
+  });
+}
 const full = p => ({ ...blank(), ...copy(p.f) });
 
 function sync() {
@@ -215,11 +226,12 @@ function sync() {
   const bars = STEPS.slice(0, -1).map((_, i) => n['sum' + i] || 0), top = Math.max(1, ...bars);
   $$('.bars i').forEach((b, i) => { b.style.height = bars[i] / top * 100 + '%'; b.classList.toggle('in', i >= lo && i < hi); });
 
-  const all = [...PRE, ...mine], hit = all.findIndex(p => key(full(p)) === key(draft)), focused = document.activeElement.dataset?.p;
-  $('#presets').innerHTML = all.map((p, i) => i < PRE.length
-    ? `<button class="chip" data-p="${i}" aria-pressed="${i === hit}">${p.name}</button>`
-    : `<span class="chip chip-x ${i === hit ? 'chip-on' : ''}"><button data-p="${i}" aria-pressed="${i === hit}">${esc(p.name)}</button><button class="x" data-del="${i - PRE.length}" aria-label="Удалить набор ${esc(p.name)}">${ico('x', 'i-s')}</button></span>`).join('')
+  const vis = presetList(), hit = vis.findIndex(e => key(full(e.p)) === key(draft)), focused = document.activeElement.dataset?.p;
+  $('#presets').innerHTML = vis.map((e, i) => e.builtin
+    ? `<button class="chip" data-p="${i}" aria-pressed="${i === hit}">${esc(e.p.name)}</button>`
+    : `<span class="chip chip-x ${i === hit ? 'chip-on' : ''}"><button data-p="${i}" aria-pressed="${i === hit}">${esc(e.p.name)}</button><button class="x" data-del="${e.mi}" aria-label="Удалить набор ${esc(e.p.name)}">${ico('x', 'i-s')}</button></span>`).join('')
     + (act.length && hit < 0 && $('#save').hidden ? `<button class="chip chip-add" data-save>${ico('plus')}Сохранить текущий</button>` : '');
+  $('#presets').closest('.group').hidden = !$('#presets').children.length;
   if (focused) $(`[data-p="${focused}"]`)?.focus({ preventScroll: true });
 
   $('#reset').disabled = !act.length;
@@ -251,8 +263,8 @@ $('#sheet').onclick = e => {
     return scrollTo(0, 0);
   }
   if (b.id === 'reset') draft = blank();
-  else if (d.p != null) draft = full([...PRE, ...mine][d.p]);
-  else if (d.del != null) { mine.splice(d.del, 1); keep(); }
+  else if (d.p != null) { if (longPressed) { longPressed = false; return; } draft = full(presetList()[d.p].p); }
+  else if (d.del != null) { mine.splice(+d.del, 1); keep(); }
   else if ('save' in d) { $('#save').hidden = false; sync(); return $('#save-name').focus(); }
   else if (d.fix) clear(draft, d.fix);
   else if ('allTags' in d) allTags = !allTags;
@@ -274,6 +286,12 @@ $('#save').onsubmit = e => {
   $('#save-name').value = ''; $('#save').hidden = true;
   sync();
 };
+/* Удалить набор: правой кнопкой мыши или долгим нажатием на телефоне */
+let longPressed = false, pressTimer;
+const presetsBox = $('#presets');
+presetsBox.addEventListener('contextmenu', e => { const b = e.target.closest('[data-p]'); if (b) { e.preventDefault(); clearTimeout(pressTimer); delPreset(+b.dataset.p); } });
+presetsBox.addEventListener('pointerdown', e => { const b = e.target.closest('[data-p]'); longPressed = false; if (!b || e.button) return; pressTimer = setTimeout(() => { longPressed = true; delPreset(+b.dataset.p); }, 500); });
+for (const ev of ['pointerup', 'pointermove', 'pointercancel', 'pointerleave']) presetsBox.addEventListener(ev, () => clearTimeout(pressTimer));
 $('#r1').oninput = e => { const v = Math.min(+e.target.value, +$('#r2').value - 1); draft.min = v ? STEPS[v] : null; sync(); };
 $('#r2').oninput = e => { const v = Math.max(+e.target.value, +$('#r1').value + 1); draft.max = v === 12 ? null : STEPS[v]; sync(); };
 const num = el => { const v = parseFloat(el.value.replace(/\s/g, '').replace(',', '.')); return v >= 0 ? v : null; };
