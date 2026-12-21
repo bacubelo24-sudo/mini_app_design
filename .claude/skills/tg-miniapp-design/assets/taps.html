@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нажатия</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .empty { padding: 40px 16px; text-align: center; color: var(--text-2); display: grid; gap: var(--s3); justify-items: center; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top"><a class="back" href="dashboard.html"><svg class="i"><use href="#back"/></svg>Назад</a><h1>Нажатия <small id="n" role="status"></small></h1></header>
+  <div class="find">
+    <label class="field"><svg class="i"><use href="#search"/></svg><span class="sr">Поиск</span><input id="q" type="search" placeholder="ID, объект, комментарий"></label>
+    <button class="icon-btn" id="open" aria-label="Фильтры"><svg class="i"><use href="#tune"/></svg><span class="badge" hidden></span></button>
+  </div>
+  <div class="chips chips-row" id="applied" hidden></div>
+  <div class="list" id="list"></div>
+  <div id="tail"></div>
+</main>
+<dialog class="sheet sheet-auto" id="sheet" aria-labelledby="sheet-title">
+  <header class="sheet-head"><h2 id="sheet-title">Фильтры</h2><button class="icon-btn" id="close" aria-label="Закрыть без изменений"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="sheet-body">
+    <section class="group"><h3>Порядок</h3><div class="chips" data-f="sort"></div></section>
+    <section class="group"><h3>Шлюз</h3><div class="chips" data-f="gate"></div></section>
+    <section class="group"><h3>Комментарий</h3><div class="chips" data-f="tag"></div></section>
+  </div>
+  <footer class="sheet-foot"><div><button class="btn" id="reset">Сбросить</button><button class="btn btn-main" id="apply"></button></div></footer>
+</dialog>
+<script src="ui.js"></script>
+<script src="taps.js"></script>
+</body>
+</html>

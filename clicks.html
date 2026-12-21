@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Все клики</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  .list { display: grid; gap: 10px; }
+  .empty { padding: 40px 16px; text-align: center; color: var(--text-2); display: grid; gap: var(--s3); justify-items: center; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top"><a class="back" id="back-link" href="dashboard.html"><svg class="i"><use href="#back"/></svg>Назад</a><h1><span id="title"></span> <small id="shown" role="status"></small></h1></header>
+  <div class="find">
+    <label class="field"><svg class="i"><use href="#search"/></svg><span class="sr">Поиск</span><input id="q" type="search" placeholder="ID, почта, телефон, отель…"></label>
+    <button class="icon-btn" id="open" aria-label="Фильтры"><svg class="i"><use href="#tune"/></svg><span class="badge" hidden></span></button>
+  </div>
+  <div class="chips chips-row" id="applied" hidden></div>
+  <div class="list" id="list"></div>
+  <div id="tail"></div>
+</main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <header class="sheet-head"><h2 id="sheet-title">Фильтры</h2><button class="icon-btn" id="close" aria-label="Закрыть без изменений"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="sheet-body">
+    <section class="group">
+      <h3>Мои наборы</h3>
+      <div class="chips" id="presets"></div>
+      <form class="find" id="save" hidden><label class="field"><span class="sr">Название набора</span><input id="save-name" maxlength="24" placeholder="Название набора" required></label><button class="btn" style="min-height:44px">Сохранить</button></form>
+    </section>
+    <section class="group" data-f="scope"><div class="group-head"><h3>Какие клики</h3></div><div class="chips"></div></section>
+    <section class="group" data-f="status"><div class="group-head"><h3>Статус</h3></div><div class="chips"></div></section>
+    <section class="group" data-f="theme"><div class="group-head"><h3>Тема</h3></div><div class="chips"></div></section>
+    <section class="group" data-f="tags"><div class="group-head"><h3>Пометки</h3></div><p class="note">Нажатие: только эта пометка. Второе: все, кроме неё. Третье: снова все.</p><div class="chips"></div></section>
+    <section class="group" data-f="sum"><div class="group-head"><h3>Сумма, EUR</h3></div>
+      <div class="range"><div class="bars"></div><input type="range" id="r1" min="0" max="12" aria-label="Сумма от"><input type="range" id="r2" min="0" max="12" aria-label="Сумма до"></div>
+      <div class="pair"><label class="field">от<input id="s1" inputmode="decimal" placeholder="0"></label><label class="field">до<input id="s2" inputmode="decimal" placeholder="без лимита"></label></div></section>
+    <section class="group" data-f="period"><div class="group-head"><h3>Время клика, МСК</h3></div><div class="chips"></div>
+      <div class="pair" id="dates" hidden><label class="field">с<input type="date" id="d1"></label><label class="field">по<input type="date" id="d2"></label></div></section>
+    <details class="more" id="more"><summary>Страна и устройство<svg class="i"><use href="#down"/></svg></summary>
+    <section class="group" data-f="country"><div class="group-head"><h3>Страна</h3></div><div class="chips"></div></section>
+    <section class="group" data-f="device"><div class="group-head"><h3>Устройство</h3></div><div class="seg"></div></section>
+    </details>
+  </div>
+  <footer class="sheet-foot">
+    <p class="hint" id="hint" hidden></p>
+    <div><button class="btn" id="reset">Сбросить</button><button class="btn btn-main" id="apply"></button></div>
+  </footer>
+</dialog>
+<script src="ui.js"></script>
+<script src="clicks.js"></script>
+</body>
+</html>
