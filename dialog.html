@@ -15,7 +15,8 @@
   .head #edit-open { background: none; border-color: transparent; }
   .who { flex: 1; min-width: 0; }
   .who h1 { font-size: 16px; line-height: 1.25; }
-  .who { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); }
+  .who { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s2); }
+  .who #presence { flex-basis: 100%; }
   .room { display: block; width: calc(100% - 2 * var(--s4)); height: 140px; margin: 0 var(--s4) var(--s2); object-fit: cover; border-radius: var(--r-ctl); }
   .who p { display: flex; align-items: center; gap: 6px; font-size: var(--fs-note); color: var(--text-2); }
   .who button { display: flex; align-items: center; gap: 7px; min-height: 28px; color: var(--text-3); }
@@ -51,12 +52,13 @@
 <body>
 <main class="talk">
   <header class="head">
-    <a class="back" id="back-link" href="clicks.html"><svg class="i"><use href="#back"/></svg>Назад</a>
+    <a class="back" id="back-link" href="clicks.html" aria-label="Назад"><svg class="i"><use href="#back"/></svg></a>
     <div class="who">
       <button id="copy-id" aria-label="Скопировать ID"><h1 id="cid"></h1><svg class="i"><use href="#copy"/></svg></button>
       <p id="presence" role="status"></p>
     </div>
     <button class="icon-btn" id="edit-open" aria-label="Изменить бронь"><svg class="i"><use href="#edit"/></svg></button>
+    <button class="icon-btn" id="theme" aria-label="Включить светлую тему"><svg class="i"><use/></svg></button>
   </header>
   <details class="booking"><summary id="brief"></summary><img class="room" id="room" alt="Фото номера" hidden><dl class="facts" id="facts"></dl></details>
 

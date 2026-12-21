@@ -279,3 +279,6 @@ sheet.onclick = e => {
 
 renderBooking(); renderMsgs(); setOnline(true); toEnd();
 document.fonts?.ready.then(toEnd);
+
+/* Переключатель темы в шапке */
+$('#theme').onclick = () => setTheme(currentTheme() === 'light' ? 'dark' : 'light');

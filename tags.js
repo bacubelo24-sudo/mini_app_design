@@ -71,3 +71,6 @@ $('#applied').onclick = e => {
 $('#q').oninput = render;
 $('#list').onclick = e => { if (e.target.closest('[data-all]')) { state = blank(); $('#q').value = ''; render(); } };
 render();
+
+/* Переключатель темы в шапке */
+$('#theme').onclick = () => setTheme(currentTheme() === 'light' ? 'dark' : 'light');

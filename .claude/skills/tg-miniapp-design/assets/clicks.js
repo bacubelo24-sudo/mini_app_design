@@ -305,3 +305,6 @@ if (FACETS.includes(url.get('open'))) openSheet(url.get('open'));
 
 /* Демо: через 6 секунд один раз за сеанс приходит сообщение. На сервере вызывайте то же самое из своего события */
 if (!store.get('incoming')) setTimeout(() => { store.set('incoming', true); read.delete(DEMO_ID); receive(DEMO_ID); render(); chime(); }, 6000);
+
+/* Переключатель темы в шапке */
+$('#theme').onclick = () => setTheme(currentTheme() === 'light' ? 'dark' : 'light');

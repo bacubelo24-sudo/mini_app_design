@@ -257,7 +257,7 @@ label.icon-btn { cursor: pointer; }
 .slot-box > button { position: absolute; top: 8px; right: 8px; }
 
 /* Кнопка возврата с подписью */
-.back { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 14px 0 10px; border-radius: var(--r-ctl); background: var(--surface); border: 1px solid var(--line); color: var(--text-2); font-size: var(--fs-ctl); font-weight: 600; flex: none; }
+.back { display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border-radius: var(--r-sq); background: var(--surface); border: 1px solid var(--line); color: var(--text-2); flex: none; }
 .top h1 { flex: 1; min-width: 0; }
 .top h1 small { font-size: var(--fs-body); font-weight: 400; color: var(--text-3); }
 

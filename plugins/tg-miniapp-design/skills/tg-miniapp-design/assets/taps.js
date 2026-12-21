@@ -124,3 +124,6 @@ $('#sheet').onclick = e => {
 };
 render();
 if (y) scrollTo(0, y);
+
+/* Переключатель темы в шапке */
+$('#theme').onclick = () => setTheme(currentTheme() === 'light' ? 'dark' : 'light');
