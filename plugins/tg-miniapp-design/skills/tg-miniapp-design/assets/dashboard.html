@@ -23,7 +23,7 @@
 </head>
 <body>
 <main class="page">
-  <header class="top"><a class="back" href="index.html" aria-label="Назад"><svg class="i"><use href="#back"/></svg></a><h1>Дашборд</h1><button class="icon-btn" id="theme" aria-label="Включить светлую тему"><svg class="i"><use/></svg></button></header>
+  <header class="top"><button class="back" data-exit aria-label="Назад"><svg class="i"><use href="#back"/></svg></button><h1>Дашборд</h1><button class="icon-btn" id="open-set" aria-label="Настройки"><svg class="i"><use href="#tune"/></svg></button><button class="icon-btn" id="theme" aria-label="Включить светлую тему"><svg class="i"><use/></svg></button></header>
   <div class="scope"><div class="seg seg-pill" id="period" role="group" aria-label="Период"></div><button class="toggle" id="mode"><i><svg class="i i-s"><use href="#check"/></svg></i>Уникальных</button></div>
   <h2 class="sub">Всего в системе</h2>
   <div class="cells">
@@ -46,6 +46,16 @@
     <button class="link" id="view"></button>
   </section>
 </main>
+
+<dialog class="sheet sheet-auto" id="set-sheet" aria-labelledby="set-title">
+  <header class="sheet-head"><h2 id="set-title">Настройки</h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
+  <div class="sheet-body">
+    <section class="group"><h3>Тема</h3><div class="seg" id="theme-seg"></div></section>
+    <section class="group"><h3>Уведомления о новых сообщениях</h3><button class="toggle" id="notify"><i><svg class="i i-s"><use href="#check"/></svg></i><span id="notify-label">Включены</span></button></section>
+    <section class="group"><h3>Язык</h3><div class="rows"><div class="row"><svg class="i"><use href="#lang"/></svg><span>Язык интерфейса</span><b>Русский</b></div></div></section>
+    <section class="group"><h3>Ещё</h3><div class="rows"><a class="row" href="components.html"><svg class="i"><use href="#lines"/></svg><span>Библиотека компонентов</span><svg class="i i-s go"><use href="#next"/></svg></a></div></section>
+  </div>
+</dialog>
 
 <script src="ui.js"></script>
 <script src="dashboard.js"></script>
