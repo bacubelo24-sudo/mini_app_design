@@ -46,7 +46,12 @@
 
   .thread { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s3) var(--s4) var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
   .thread::before { content: ""; margin-top: auto; }
-  .thread-top { display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-note); color: var(--text-3); }
+  /* Счётчик и «Перевод RU» просто прикреплены к чату — без полосы/фона (ТЗ 2026-12-22) */
+  .thread-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4) 0; font-size: var(--fs-note); color: var(--text-3); }
+  .msg .bubble { cursor: pointer; }
+  .msg .edited { font-size: var(--fs-note); color: var(--text-3); font-style: normal; }
+  /* «+ Добавить шаблон» — по центру, цветом кнопки (ТЗ 2026-12-22) */
+  .tpl-add { align-self: center; min-height: 44px; padding: 0 22px; margin-top: var(--s3); }
 </style>
 </head>
 <body>
@@ -61,9 +66,9 @@
     <button class="icon-btn" id="theme" aria-label="Включить светлую тему"><svg class="i"><use/></svg></button>
   </header>
   <details class="booking"><summary id="brief"></summary><img class="room" id="room" alt="Фото номера" hidden><dl class="facts" id="facts"></dl></details>
+  <div class="thread-top"><span id="count"></span><button class="chip chip-sm" id="tr" aria-pressed="true"><svg class="i"><use href="#lang"/></svg>Перевод RU</button></div>
 
   <section class="thread" id="thread" aria-label="Сообщения" tabindex="0">
-    <div class="thread-top"><span id="count"></span><button class="chip chip-sm" id="tr" aria-pressed="true"><svg class="i"><use href="#lang"/></svg>Перевод RU</button></div>
     <div class="msgs" id="msgs" role="log"></div>
   </section>
 
@@ -104,8 +109,7 @@
 
 <dialog class="sheet sheet-auto" id="tpl-sheet" aria-labelledby="tpl-title">
   <header class="sheet-head"><h2 id="tpl-title">Шаблоны</h2><button class="icon-btn" data-shut aria-label="Закрыть"><svg class="i"><use href="#x"/></svg></button></header>
-  <div class="sheet-body"><div class="tpls" id="tpls"></div></div>
-  <footer class="sheet-foot"><div><button class="btn btn-main" id="tpl-new">Новый шаблон</button></div></footer>
+  <div class="sheet-body"><div class="tpls" id="tpls"></div><button class="btn btn-main tpl-add" id="tpl-new">+ Добавить шаблон</button></div>
 </dialog>
 
 <dialog class="sheet sheet-auto" id="tpl-edit" aria-labelledby="tpl-edit-title">

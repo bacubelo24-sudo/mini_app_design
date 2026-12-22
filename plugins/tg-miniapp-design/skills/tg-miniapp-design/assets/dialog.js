@@ -25,8 +25,8 @@ function renderBooking() {
   const full = d => date(d, lg).replace(/ г\.$/, ''), dates = (month ? +b.from.slice(8) : year ? date(b.from, { day: 'numeric', month: 'long' }) : full(b.from)) + ' – ' + full(b.to);
   $('#brief').innerHTML = `<span><b>${esc(b.hotel)}</b><b class="sum">${money(b.price)}</b></span><span><small>${dates} • ${plural(nights(b), 'ночь', 'ночи', 'ночей')}</small>${statusPill(extra.status)}</span><svg class="i i-turn" aria-hidden="true"><use href="#down"/></svg>`;
   $('#room').hidden = !b.photo; if (b.photo) $('#room').src = b.photo;
-  const num = d => d.split('-').reverse().join('.');
-  facts = [['Имя', b.name], ['Телефон', b.phone, flag(b.phone) + esc(b.phone)], ['Отель', b.hotel], ['Адрес', b.address], ['Заезд', num(b.from), date(b.from, lg)], ['Выезд', num(b.to), date(b.to, lg)],
+  const num = d => { const p = d.split('-'); return `${p[2]}.${p[1]}.${p[0]}`; };  /* 07.01.2027 — числом, с ведущими нулями (ТЗ 2026-12-22) */
+  facts = [['Имя', b.name], ['Телефон', b.phone.replace(/\s+/g, ''), flag(b.phone) + esc(b.phone)], ['Отель', b.hotel], ['Адрес', b.address], ['Заезд', num(b.from)], ['Выезд', num(b.to)],
     ['Цена', b.price + ' EUR', money(b.price)], ['Пометка', extra.tag, `<span class="tag">#${extra.tag}</span>`], ['Домен', extra.domain]];
   $('#facts').innerHTML = facts.map(([t, v, html], i) => `<div data-i="${i}"><dt>${t}</dt><dd>${html || esc(v)}</dd><button class="mini" aria-label="Скопировать: ${t.toLowerCase()}">${ico('copy')}</button></div>`).join('');
 }
@@ -34,10 +34,13 @@ function renderBooking() {
 $('#facts').onclick = e => { const r = e.target.closest('[data-i]'); if (r && !String(getSelection())) copyText(facts[r.dataset.i][1], 'Скопировано: ' + facts[r.dataset.i][1]); };
 $('#cid').textContent = CID;
 $('#copy-id').onclick = () => copyText(CID, 'ID скопирован');
+/* Клик по фото номера открывает правку — там актуальное фото и выбор нового (ТЗ 2026-12-22) */
+$('#room').style.cursor = 'pointer';
+$('#room').onclick = () => $('#edit-open').click();
 
 /* ---------- Доставка ----------
    sent: одна серая галочка, клиент не в сети; got: две серые, доставлено, но не открыто; seen: две зелёные, прочитано */
-const TICK = { sent: ['check', 'Отправлено, клиент не в сети'], got: ['checks', 'Доставлено, не прочитано'], seen: ['checks', 'Прочитано'] };
+const TICK = { sent: ['check', 'Клиент офлайн — не прочитал'], got: ['checks', 'Клиент онлайн — получил, но не прочитал'], seen: ['checks', 'Клиент прочитал сообщение'] };
 const tick = s => `<span class="tick ${s}" role="img" aria-label="${TICK[s][1]}" title="${TICK[s][1]}">${ico(TICK[s][0], 'i-s')}</span>`;
 let online = true;
 /* Поднимает состояние всех своих сообщений. На сервере вызывайте mark('got') и mark('seen') из своих событий */
@@ -56,15 +59,22 @@ const author = m => m.by === 'client' ? booking.name : m.by === 'auto' ? 'Авт
 const brief = m => m.deleted ? 'Сообщение удалено' : m.text || (m.video || m.kind === 'video' ? 'Видео' : 'Фото');
 let translate = true;
 function renderMsgs() {
-  $('#count').textContent = 'Сегодня, ' + plural(msgs.filter(m => !m.deleted).length, 'сообщение', 'сообщения', 'сообщений') + ' • МСК';
+  $('#count').textContent = plural(msgs.filter(m => !m.deleted).length, 'сообщение', 'сообщения', 'сообщений');
   $('#msgs').innerHTML = msgs.map((m, i) => {
     const mine = m.by !== 'client', last = msgs[i + 1]?.by !== m.by;
     if (m.deleted) return `<article class="msg gone ${mine ? 'mine' : ''}" data-i="${i}"><div class="bubble">${ico('trash')}Сообщение удалено</div><footer><time>${m.at}</time></footer></article>`;
     const quote = m.re == null ? '' : `<button class="quote" data-go="${m.re}"><b>${esc(author(msgs[m.re]))}</b><span>${esc(brief(msgs[m.re]))}</span></button>`;
     const media = m.video ? `<div class="media">${ico('play')}<span>Видео-ответ</span></div>` : m.url ? (m.kind === 'video' ? `<video class="media" src="${m.url}" controls></video>` : `<img class="media" src="${m.url}" alt="${esc(m.name)}">`) : '';
-    const text = m.text ? `<div class="bubble">${quote}${esc(m.text)}${translate && m.ru ? `<p lang="ru">${esc(m.ru)}</p>` : ''}</div>` : '';
-    const who = m.by === 'client' ? esc(booking.name) : m.by === 'auto' ? `<span class="auto">${ico('bot', 'i-s')}Автосообщение</span>` : esc(agent(m.by));
-    return `<article class="msg ${mine ? 'mine' : ''} ${m.by === 'auto' ? 'is-auto' : ''}" data-i="${i}" tabindex="0" aria-haspopup="menu">${m.text ? '' : quote}${media}${text}<footer>${mine && m.text ? `<button class="add" data-add aria-label="Сохранить как шаблон" title="Сохранить как шаблон">${ico('plus')}</button>` : ''}${mine ? `<button class="add del" data-rm aria-label="Удалить сообщение" title="Удалить сообщение">${ico('trash')}</button>` : ''}${last || m.by === 'auto' ? who : ''}<time>${m.at}</time>${mine ? `${tick(m.state)}` : ''}</footer></article>`;
+    const isAuto = m.by === 'auto', op = mine && !isAuto;  // op — настоящий ответ оператора (не автосообщение)
+    /* Перевод показываем под любым сообщением, когда «Перевод RU» включён (ТЗ 2026-12-22) */
+    const text = m.text ? `<div class="bubble">${quote}<span class="orig">${esc(m.text)}</span>${translate && m.ru ? `<p lang="ru">${esc(m.ru)}</p>` : ''}</div>` : '';
+    const who = isAuto ? `<span class="auto">${ico('bot', 'i-s')}Автосообщение</span>` : esc(booking.name);
+    /* Подпись сообщения оператора: 👁 (статус у клиента) · 🗑 (удалить) · время · галочки. Без ника (ТЗ 2026-12-22) */
+    const foot = op
+      ? `<button class="add" data-eye aria-label="Статус у клиента" title="Статус у клиента">${ico('eye')}</button><button class="add del" data-rm aria-label="Удалить сообщение" title="Удалить сообщение">${ico('trash')}</button>${m.edited ? '<em class="edited">изменено</em>' : ''}<time>${m.at}</time>${tick(m.state)}`
+      : isAuto ? `${who}<time>${m.at}</time>${tick(m.state)}`
+      : `${last ? who : ''}<time>${m.at}</time>`;
+    return `<article class="msg ${mine ? 'mine' : ''} ${isAuto ? 'is-auto' : ''}" data-i="${i}" tabindex="0" aria-haspopup="menu">${m.text ? '' : quote}${media}${text}<footer>${foot}</footer></article>`;
   }).join('');
 }
 const toEnd = () => { const t = $('#thread'); t.scrollTop = t.scrollHeight; };
@@ -85,17 +95,33 @@ function quoting(i) {
   if (i != null) $('#quoting').innerHTML = `${ico('reply')}<p><b>${esc(author(msgs[i]))}</b><span>${esc(brief(msgs[i]))}</span></p><button type="button" class="mini" aria-label="Не отвечать на это сообщение">${ico('x', 'i-s')}</button>`;
   if (end) toEnd();
 }
-$('#quoting').onclick = e => { if (e.target.closest('button')) { quoting(null); text.focus(); } };
+/* Изменение своего сообщения (ТЗ 2026-12-22): правим в поле ответа, отправка заменяет сообщение (удалить+прислать заново) */
+let editing = null;
+function startEdit(i) {
+  editing = i; re = null;
+  const t = $('#thread'), end = t.scrollHeight - t.scrollTop - t.clientHeight < 80;
+  $('#quoting').hidden = false;
+  $('#quoting').innerHTML = `${ico('edit')}<p><b>Изменение сообщения</b><span>${esc(brief(msgs[i]))}</span></p><button type="button" class="mini" aria-label="Отменить изменение">${ico('x', 'i-s')}</button>`;
+  text.value = msgs[i].ru || msgs[i].text || ''; fit(); text.focus();
+  if (end) toEnd();
+}
+function stopEdit() { editing = null; $('#quoting').hidden = true; $('#quoting').innerHTML = ''; }
+$('#quoting').onclick = e => { if (e.target.closest('button')) { if (editing != null) { stopEdit(); text.value = ''; fit(); } else quoting(null); text.focus(); } };
 const showFile = () => { $('#attached').hidden = !attached; $('#attached').innerHTML = attached ? `<span class="chip chip-on chip-x"><span>${esc(attached.name)}</span><button type="button" class="x" aria-label="Убрать файл">${ico('x', 'i-s')}</button></span>` : ''; fit(); };
 $('#file').onchange = e => { attached = e.target.files[0] || null; e.target.value = ''; showFile(); };
 $('#attached').onclick = e => { if (e.target.closest('button')) { attached = null; showFile(); } };
 text.oninput = fit;
 /* На компьютере Enter отправляет, Shift+Enter переносит строку. На телефоне Enter всегда перенос */
 text.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); $('#form').requestSubmit(); } };
+function replaceEdited(i, newText) {  /* удалить+прислать заново: старое → удалено, новое внизу с пометкой «изменено» */
+  const old = msgs[i]; msgs[i] = { by: old.by, at: old.at, deleted: true };
+  msgs.push({ by: old.by, at: mskClock(), text: newText, ru: old.ru ? newText : '', state: online ? 'got' : 'sent', edited: true });
+}
 $('#form').onsubmit = e => {
   e.preventDefault();
   const t = text.value.trim(); if (!t && !attached) return;
-  msgs.push({ by: duty()?.id || 'team', at: mskClock(), text: t, re, state: online ? 'got' : 'sent', ...(attached && { url: URL.createObjectURL(attached), kind: attached.type.split('/')[0], name: attached.name }) });
+  if (editing != null) { replaceEdited(editing, t); stopEdit(); }
+  else msgs.push({ by: duty()?.id || 'team', at: mskClock(), text: t, state: online ? 'got' : 'sent', ...(attached && { url: URL.createObjectURL(attached), kind: attached.type.split('/')[0], name: attached.name }) });
   text.value = ''; attached = null; quoting(null); showFile(); renderMsgs(); toEnd(); text.focus();
   /* Демо: клиент читает ответ, пишет сам и выходит из сети. Следующий ваш ответ останется с одной галочкой */
   if (!demo) demo = [setTimeout(() => mark('seen'), 1500), setTimeout(() => receive({ by: 'client', text: 'Great, see you in February!', ru: 'Отлично, увидимся в феврале!' }), 3000), setTimeout(() => { mark('seen'); setOnline(false); }, 8000)];
@@ -113,9 +139,13 @@ const menu = $('#menu');
 let target = null, press;
 function openMenu(i, x, y) {
   const m = msgs[i]; if (!m || m.deleted) return;
-  target = i;
   const item = (k, icon, t, c = '') => `<button role="menuitem" data-do="${k}" class="${c}">${ico(icon)}${t}</button>`;
-  menu.innerHTML = item('reply', 'reply', 'Ответить') + (m.text ? item('copy', 'copy', 'Копировать') : '') + (m.by !== 'client' ? item('delete', 'trash', 'Удалить', 'danger') : '');
+  const op = m.by !== 'client' && m.by !== 'auto';  // своё сообщение оператора — можно изменить/в шаблон
+  /* Меню (ТЗ 2026-12-22): Изменить · Шаблон · Копировать (у клиента — только Копировать) */
+  const html = (op && m.text ? item('edit', 'edit', 'Изменить') : '') + (op && m.text ? item('tpl', 'plus', 'Шаблон') : '') + (m.text ? item('copy', 'copy', 'Копировать') : '');
+  if (!html) return;
+  target = i;
+  menu.innerHTML = html;
   menu.hidden = false;
   const r = menu.getBoundingClientRect();
   menu.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px';
@@ -152,23 +182,45 @@ menu.onkeydown = e => {
 };
 menu.onclick = e => {
   const k = e.target.closest('button')?.dataset.do, i = target; if (!k) return;
-  closeMenu(k !== 'reply');
-  if (k === 'reply') { quoting(i); text.focus(); }
+  closeMenu(true);
+  if (k === 'edit') startEdit(i);
+  if (k === 'tpl') editTpl(msgs[i].text);
   if (k === 'copy') copyText(msgs[i].text, 'Сообщение скопировано');
-  if (k === 'delete') removeMsg(i);
 };
+/* Небольшая модалка-уведомление (👁 статус у клиента) — только кнопка «Понятно» */
+function info(title, body) {
+  let d = $('#info');
+  if (!d) {
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="sheet sheet-auto" id="info" aria-labelledby="info-title" aria-describedby="info-text"><header class="sheet-head"><h2 id="info-title"></h2><button class="icon-btn" data-shut aria-label="Закрыть">${ico('x')}</button></header><div class="sheet-body"><p id="info-text"></p></div><footer class="sheet-foot"><div><button class="btn btn-main" data-shut>Понятно</button></div></footer></dialog>`);
+    d = $('#info'); d.onclick = e => { if (e.target === d || e.target.closest('[data-shut]')) d.close(); };
+  }
+  $('#info-title').textContent = title; $('#info-text').textContent = body; d.showModal();
+}
+/* 👁 — статус сообщения у клиента (ТЗ 2026-12-22) */
+function showStatus(i) {
+  const s = msgs[i].state;
+  info(s === 'seen' ? 'Сообщение открыто' : 'Статус сообщения',
+    s === 'seen' ? 'Клиент открыл и прочитал это сообщение.'
+      : s === 'got' ? 'Доставлено. Клиент в сети, но ещё не открыл сообщение.'
+      : 'Клиент офлайн — сообщение ещё не доставлено.');
+}
 function removeMsg(i) {
-  ask('Удалить сообщение?', 'Вместо него в чате останется подпись «Сообщение удалено». Вернуть текст будет нельзя.', () => {
-    msgs[i] = { by: msgs[i].by, at: msgs[i].at, deleted: true };
-    if (re === i) quoting(null);
+  const m = msgs[i];
+  ask('Удалить сообщение?', 'У клиента вместо него останется «🗑 Сообщение удалено». Вернуть текст будет нельзя.', () => {
+    msgs[i] = { by: m.by, at: m.at, deleted: true };
+    if (re === i) quoting(null); if (editing === i) stopEdit();
     renderMsgs(); toast('Сообщение удалено');
   });
 }
 log.onclick = e => {
-  const go = e.target.closest('[data-go]'), add = e.target.closest('[data-add]'), del = e.target.closest('[data-rm]');
-  if (go) { const m = $(`.msg[data-i="${go.dataset.go}"]`); m.scrollIntoView({ block: 'center' }); m.focus({ preventScroll: true }); }
-  if (del) removeMsg(+at(e));
-  if (add) editTpl(msgs[at(e)].text);
+  const go = e.target.closest('[data-go]'), eye = e.target.closest('[data-eye]'), del = e.target.closest('[data-rm]');
+  if (go) { const m = $(`.msg[data-i="${go.dataset.go}"]`); m.scrollIntoView({ block: 'center' }); m.focus({ preventScroll: true }); return; }
+  if (del) { removeMsg(+at(e)); return; }
+  if (eye) { showStatus(+at(e)); return; }
+  /* Клик по сообщению копирует (ТЗ 2026-12-22): по переводу — перевод, по тексту — оригинал. Выделяют вручную — не мешаем */
+  const bub = e.target.closest('.bubble'); if (!bub || String(getSelection())) return;
+  const m = msgs[at(e)], val = e.target.closest('[lang="ru"]') ? m.ru : m.text;
+  if (val) copyText(val, 'Скопировано');
 };
 
 for (const d of ['#tpl-sheet', '#tpl-edit']) $(d).addEventListener('click', e => { if (e.target === e.currentTarget || e.target.closest('[data-shut]')) e.currentTarget.close(); });
@@ -178,7 +230,7 @@ let TPL = [['Приветствие', 'Здравствуйте! Чем може
 try { TPL = JSON.parse(localStorage.getItem('templates')) || TPL; } catch {}
 const saveTpl = () => { try { localStorage.setItem('templates', JSON.stringify(TPL)); } catch {} renderTpl(); };
 function renderTpl() {
-  $('#tpls').innerHTML = TPL.map(([t, b], i) => `<div><button data-use="${i}">${ico('lines')}<span><b>${esc(t)}</b><small>${esc(b)}</small></span></button><button class="mini" data-del="${i}" aria-label="Удалить шаблон: ${esc(t)}">${ico('trash')}</button></div>`).join('') || '<p>Шаблонов пока нет. Создайте первый или нажмите «+» под своим сообщением.</p>';
+  $('#tpls').innerHTML = TPL.map(([t, b], i) => `<div><button data-use="${i}">${ico('lines')}<span><b>${esc(t)}</b><small>${esc(b)}</small></span></button><button class="mini" data-del="${i}" aria-label="Удалить шаблон: ${esc(t)}">${ico('trash')}</button></div>`).join('') || '<p>Шаблонов пока нет. Добавьте первый кнопкой ниже или сохраните своё сообщение: удержание (на телефоне) либо правая кнопка → «Шаблон».</p>';
 }
 function editTpl(body = '') {
   if (body && TPL.some(t => t[1] === body)) return toast('Такой шаблон уже есть');

@@ -18,7 +18,7 @@
   --accent-ink: #b3cbf7;  --accent-soft: #26314a;  --accent-line: #58709d;
   --accent-mark: #7093df;  --mark-click: #4ba380;  /* графики: чуть плотнее, чтобы тонкие части читались */
   --gate-1: #c277bf;  --gate-2: #c98e42;  /* шлюзы */
-  --read: #6fd19b;    /* галочки «прочитано»: ярче статусов, чтобы не путать с серыми */
+  --read: #5e9bf6;    /* галочки «прочитано»: синие (ТЗ 2026-12-22), ярче серых статусов */
   --ok: #9fdcb8;      --ok-soft: #22372d;
   --wait: #f0d08f;    --wait-soft: #3a3324;
   --bad: #f2aaa7;     --bad-ink: #f5bdba;      --bad-soft: #3d282b;        --bad-line: #85565a;
@@ -45,7 +45,7 @@
   --accent-ink: #3d5fa3; --accent-soft: #e6edfc; --accent-line: #a9c1ee;
   --accent-mark: #7c9fe6; --mark-click: #54ab88;
   --gate-1: #c277bf; --gate-2: #cd9145;
-  --read: #2a8656;
+  --read: #2f6bd6;
   --ok: #2f6b4c; --ok-soft: #d7efe1;
   --wait: #765617; --wait-soft: #faedcd;
   --bad: #9c4340; --bad-ink: #93403d; --bad-soft: #fadfdd; --bad-line: #e6b3b0;
